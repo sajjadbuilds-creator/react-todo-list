@@ -84,6 +84,20 @@ header h1 {
   color: #6b7280;
 }
 
+.completed {
+  background: #f0fdf4;
+}
+
+.empty-state {
+  margin: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 20px;
+  background: #fff;
+  color: #6b7280;
+  text-align: center;
+}
+
 .actions {
   display: flex;
   flex-shrink: 0;
@@ -122,10 +136,19 @@ header h1 {
   }
 
   .task-form {
-    align-items: stretch;
+    flex-direction: column;
   }
 
   .task {
     align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1;
   }
 }

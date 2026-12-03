@@ -1,36 +1,37 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import './App.css'
 
 function App() {
   const [tasks, setTasks] = useState([
-    'Learn React state management',
-    'Practice event handling',
+    { id: 1, text: 'Learn React state management', completed: false },
+    { id: 2, text: 'Practice event handling', completed: false },
   ])
   const [text, setText] = useState('')
+  const nextTaskId = useRef(3)
 
   function addTask(event) {
     event.preventDefault()
     const nextTask = text.trim()
     if (!nextTask) return
-    setTasks((currentTasks) => [...currentTasks, nextTask])
+
+    setTasks((currentTasks) => [
+      ...currentTasks,
+      { id: nextTaskId.current++, text: nextTask, completed: false },
+    ])
     setText('')
   }
 
-  function toggleTask(index) {
+  function toggleTask(id) {
     setTasks((currentTasks) =>
-      currentTasks.map((task, taskIndex) =>
-        taskIndex === index
-          ? typeof task === 'string'
-            ? { text: task, completed: true }
-            : { ...task, completed: !task.completed }
-          : task,
+      currentTasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
       ),
     )
   }
 
-  function deleteTask(index) {
+  function deleteTask(id) {
     setTasks((currentTasks) =>
-      currentTasks.filter((_, taskIndex) => taskIndex !== index),
+      currentTasks.filter((task) => task.id !== id),
     )
   }
 
@@ -51,41 +52,42 @@ function App() {
         <button type="submit">Add Task</button>
       </form>
 
-      <ul className="task-list" aria-label="Tasks">
-        {tasks.map((task, index) => {
-          const taskText = typeof task === 'string' ? task : task.text
-          const completed =
-            typeof task === 'string' ? false : Boolean(task.completed)
-
-          return (
-            <li className={completed ? 'task completed' : 'task'} key={index}>
-              <span>{taskText}</span>
+      {tasks.length === 0 ? (
+        <p className="empty-state">No tasks yet. Add one above!</p>
+      ) : (
+        <ul className="task-list" aria-label="Tasks">
+          {tasks.map((task) => (
+            <li
+              className={task.completed ? 'task completed' : 'task'}
+              key={task.id}
+            >
+              <span>{task.text}</span>
               <div className="actions">
                 <button
                   type="button"
                   className="complete-button"
-                  onClick={() => toggleTask(index)}
+                  onClick={() => toggleTask(task.id)}
                   aria-label={
-                    completed
-                      ? `Mark ${taskText} as incomplete`
-                      : `Mark ${taskText} as completed`
+                    task.completed
+                      ? `Mark ${task.text} as incomplete`
+                      : `Mark ${task.text} as completed`
                   }
                 >
-                  {completed ? 'Undo' : 'Complete'}
+                  {task.completed ? 'Undo' : 'Complete'}
                 </button>
                 <button
                   type="button"
                   className="delete-button"
-                  onClick={() => deleteTask(index)}
-                  aria-label={`Delete ${taskText}`}
+                  onClick={() => deleteTask(task.id)}
+                  aria-label={`Delete ${task.text}`}
                 >
                   Delete
                 </button>
               </div>
             </li>
-          )
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
     </main>
   )
 }
